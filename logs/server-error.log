@@ -1,0 +1,13 @@
+Error in pixReadStream: Unknown format: no pix returned
+node:internal/event_target:1138
+  process.nextTick(() => { throw err; });
+                           ^
+
+Error: Error: Error attempting to read image.
+    at Worker.<anonymous> (D:\doraDeployed-master\DoraCode\wiki-vision-agent-2\node_modules\tesseract.js\src\createWorker.js:247:15)
+    at Worker.emit (node:events:514:20)
+    at MessagePort.<anonymous> (node:internal/worker:354:14)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:876:20)
+    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+
+Node.js v26.14.0

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wikipedia Vision AI Agent | Autonomous Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Navigation / Header Bar -->
+    <header class="glass-header">
+      <div class="header-brand">
+        <div class="brand-icon-pulse"></div>
+        <div class="brand-title-wrap">
+          <h1 class="brand-title">WIKI-VISION <span class="brand-pill">AUTONOMOUS v2.0</span></h1>
+          <p class="brand-sub" id="projectPathLabel">Detecting project directory...</p>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="mission-pill" id="missionIndicator">
+          <span class="pulse-dot active"></span>
+          <span id="missionStateText">SYSTEM READY</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="stat-badge">
+          <span class="badge-title">ENGINE</span>
+          <span class="badge-value text-cyan" id="engineModeBadge">Playwright + Local OCR</span>
+        </div>
+        <button class="action-btn btn-primary" id="btnQuickScan">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Run Vision Mission
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Autonomous Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Sidebar: Explorer & Scripts -->
+      <aside class="grid-column left-sidebar glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            Project Explorer
+          </div>
+          <button class="icon-btn" id="btnRefreshFiles" title="Refresh Files">↻</button>
+        </div>
+
+        <!-- Available npm scripts -->
+        <div class="scripts-section">
+          <div class="section-label">PACKAGE SCRIPTS</div>
+          <div class="scripts-tags" id="scriptsList">
+            <span class="script-tag">loading...</span>
+          </div>
+        </div>
+
+        <!-- File Tree -->
+        <div class="tree-container" id="fileTreeContainer">
+          <div class="loading-placeholder">Scanning files...</div>
+        </div>
+
+        <!-- File Content Modal / Viewer Preview -->
+        <div class="file-viewer-preview" id="fileViewerWrap">
+          <div class="file-viewer-header">
+            <span id="activeFileLabel">Select a file</span>
+            <span class="file-status-tag" id="fileStatusTag">RO</span>
+          </div>
+          <pre class="file-code-block"><code id="fileCodeContent">// Click any file in the tree to inspect source</code></pre>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Browser Automation View & OCR Visual Canvas -->
+      <section class="grid-column center-stage glass-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            Browser Vision Preview
+          </div>
+          <div class="browser-url-bar">
+            <input type="text" id="browserUrlInput" value="https://en.wikipedia.org/wiki/Artificial_intelligence" />
+            <button class="action-btn btn-small" id="btnGoUrl">Navigate</button>
+          </div>
+          <div class="view-toggles">
+            <button class="toggle-pill active" id="toggleOverlay">Vision Overlay</button>
+            <button class="toggle-pill" id="btnTriggerOcr">OCR Scan</button>
+          </div>
+        </div>
+
+        <!-- Viewport Preview Container with Canvas Overlay -->
+        <div class="viewport-wrapper" id="viewportWrapper">
+          <img id="browserImage" src="" alt="Live Viewport" />
+          <canvas id="visionCanvas"></canvas>
+          <div class="viewport-hud" id="viewportHud">
+            <span id="hudResolution">1280 × 800</span>
+            <span id="hudConfidence">Vision Confidence: 94%</span>
+            <span id="hudElementsFound">Elements: 0</span>
+          </div>
+        </div>
+
+        <!-- Human-In-The-Loop Approval Banner (Visible when interactive decision is required) -->
+        <div class="approval-banner glass-panel" id="approvalBanner" style="display: none;">
+          <div class="approval-content">
+            <div class="approval-badge">AUTHORIZATION REQUIRED</div>
+            <div class="approval-text" id="approvalText">Autonomous agent needs confirmation to proceed.</div>
+          </div>
+          <div class="approval-actions">
+            <button class="action-btn btn-danger" id="btnRejectApproval">Reject</button>
+            <button class="action-btn btn-success" id="btnAcceptApproval">Approve Action</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Terminal, Error Diagnostics & Mission Logs -->
+      <aside class="grid-column right-sidebar glass-panel">
+        <!-- Diagnostic Alert Banner -->
+        <div class="diagnostic-box" id="diagnosticBox" style="display: none;">
+          <div class="diag-header">
+            <span class="diag-type" id="diagType">DIAGNOSTIC DETECTED</span>
+            <button class="close-btn" id="btnCloseDiag">×</button>
+          </div>
+          <div class="diag-body">
+            <div class="diag-cause" id="diagCause">Analyzing issue...</div>
+            <div class="diag-fix" id="diagFix">Suggested fix: ...</div>
+          </div>
+          <button class="action-btn btn-outline btn-small" id="btnApplyDiagFix">Auto-Apply Suggested Fix</button>
+        </div>
+
+        <!-- Interactive Terminal -->
+        <div class="terminal-card">
+          <div class="panel-header terminal-header">
+            <div class="terminal-tabs">
+              <span class="tab active">Live Terminal</span>
+              <span class="tab-badge" id="procCountBadge">0 running</span>
+            </div>
+            <button class="icon-btn" id="btnClearTerm" title="Clear Output">⊘</button>
+          </div>
+          <div class="terminal-body" id="terminalOutput"></div>
+          <div class="terminal-input-wrap">
+            <span class="terminal-prompt">$&nbsp;</span>
+            <input type="text" id="terminalInput" placeholder="Type command (e.g. npm test, ls, git status)..." autocomplete="off" />
+          </div>
+        </div>
+
+        <!-- Autonomous Agent Mission Logs -->
+        <div class="mission-logs-card">
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              Agent Reasoning &amp; Steps
+            </div>
+          </div>
+          <div class="mission-logs-body" id="agentLogList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

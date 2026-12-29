@@ -1,0 +1,16 @@
+{
+  "taskName": "Quantum Computing Diagram & References OCR Inspection",
+  "targetUrl": "https://en.wikipedia.org/wiki/Quantum_computing",
+  "objectives": [
+    "Navigate to target Wikipedia entry",
+    "Inspect DOM integrity and scan broken assets",
+    "Render screen capture to local memory buffer",
+    "Execute local Tesseract OCR on infobox and diagram contours",
+    "Map interactive elements and verify zero destructive triggers"
+  ],
+  "safetyPolicy": {
+    "allowExternalAiCloud": false,
+    "allowPaidApis": false,
+    "requireHumanApprovalForInteractions": true
+  }
+}
