@@ -5,3 +5,19 @@ node_modules/
 logs/
 *.log
 backup_*/
+
+# Runtime files
+logs/
+*.log
+
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Backups
+backup_*/
+
